@@ -1,0 +1,30 @@
+{
+  "personalFilmIds": [
+    "dune",
+    "arrival",
+    "gravity",
+    "tenet",
+    "dune-part-two",
+    "blade-runner-2049",
+    "inception",
+    "oppenheimer",
+    "the-dark-knight",
+    "interstellar",
+    "whiplash",
+    "mad-max-fury-road"
+  ],
+  "guestDesktopFilmIds": [
+    "interstellar",
+    "the-dark-knight",
+    "oppenheimer",
+    "inception"
+  ],
+  "relatedFilmIdsByFilm": {
+    "interstellar": [
+      "arrival",
+      "dune",
+      "gravity",
+      "inception"
+    ]
+  }
+}

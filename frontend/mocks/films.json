@@ -1,0 +1,174 @@
+[
+  {
+    "id": "the-dark-knight",
+    "title": "Тёмный рыцарь",
+    "year": 2008,
+    "externalRating": 9,
+    "popularity": 98,
+    "description": "Бэтмен и его союзники пытаются защитить Готэм от Джокера.",
+    "poster": "/films/the-dark-knight.webp",
+    "country": "Великобритания",
+    "genres": [
+      "Боевик",
+      "Триллер"
+    ]
+  },
+  {
+    "id": "inception",
+    "title": "Начало",
+    "year": 2010,
+    "externalRating": 8.8,
+    "popularity": 99,
+    "description": "Команда специалистов пытается внедрить идею в сознание человека через его сны.",
+    "poster": "/films/inception.webp",
+    "country": "США",
+    "genres": [
+      "Фантастика",
+      "Триллер"
+    ]
+  },
+  {
+    "id": "interstellar",
+    "title": "Интерстеллар",
+    "year": 2014,
+    "externalRating": 8.7,
+    "popularity": 100,
+    "description": "Земля становится непригодной для жизни. Бывший пилот Купер отправляется с командой исследователей через червоточину в поисках нового дома для человечества.",
+    "poster": "/films/interstellar.webp",
+    "country": "США",
+    "genres": [
+      "Фантастика",
+      "Драма",
+      "Приключения"
+    ],
+    "services": [
+      {
+        "name": "Кинопоиск",
+        "url": "https://www.kinopoisk.ru/"
+      },
+      {
+        "name": "Okko",
+        "url": "https://okko.tv/"
+      }
+    ]
+  },
+  {
+    "id": "dune-part-two",
+    "title": "Дюна: Часть вторая",
+    "year": 2024,
+    "externalRating": 8.5,
+    "popularity": 91,
+    "description": "Пол Атрейдес объединяется с фременами и выбирает своё будущее на Арракисе.",
+    "poster": "/films/dune-part-two.webp",
+    "country": "Канада",
+    "genres": [
+      "Фантастика"
+    ],
+    "featuredYear": 2024
+  },
+  {
+    "id": "whiplash",
+    "title": "Одержимость",
+    "year": 2014,
+    "externalRating": 8.5,
+    "popularity": 95,
+    "description": "Молодой барабанщик учится в консерватории у требовательного преподавателя.",
+    "poster": "/films/whiplash.webp",
+    "genres": [
+      "Драма"
+    ]
+  },
+  {
+    "id": "oppenheimer",
+    "title": "Оппенгеймер",
+    "year": 2023,
+    "externalRating": 8.3,
+    "popularity": 97,
+    "description": "История физика Роберта Оппенгеймера и его работы над Манхэттенским проектом.",
+    "poster": "/films/oppenheimer.webp",
+    "country": "США",
+    "genres": [
+      "Драма"
+    ]
+  },
+  {
+    "id": "mad-max-fury-road",
+    "title": "Безумный Макс: Дорога ярости",
+    "year": 2015,
+    "externalRating": 8.1,
+    "popularity": 96,
+    "description": "Макс и Фуриоса пытаются уйти от преследователей в пустыне.",
+    "poster": "/films/mad-max-fury-road.webp",
+    "country": "Австралия",
+    "genres": [
+      "Боевик"
+    ]
+  },
+  {
+    "id": "dune",
+    "title": "Дюна",
+    "year": 2021,
+    "externalRating": 8,
+    "popularity": 94,
+    "description": "Пол Атрейдес отправляется на пустынную планету Арракис.",
+    "poster": "/films/dune.webp",
+    "country": "Канада",
+    "genres": [
+      "Фантастика"
+    ]
+  },
+  {
+    "id": "blade-runner-2049",
+    "title": "Бегущий по лезвию 2049",
+    "year": 2017,
+    "externalRating": 8,
+    "popularity": 90,
+    "description": "Офицер Кей расследует находку, которая может изменить его представление о мире.",
+    "poster": "/films/blade-runner-2049.webp",
+    "country": "Канада",
+    "genres": [
+      "Фантастика"
+    ]
+  },
+  {
+    "id": "arrival",
+    "title": "Прибытие",
+    "year": 2016,
+    "externalRating": 7.9,
+    "popularity": 93,
+    "description": "Лингвист Луиза Бэнкс пытается установить контакт с прибывшими на Землю пришельцами.",
+    "poster": "/films/arrival.webp",
+    "country": "Канада",
+    "genres": [
+      "Фантастика",
+      "Драма"
+    ]
+  },
+  {
+    "id": "gravity",
+    "title": "Гравитация",
+    "year": 2013,
+    "externalRating": 7.7,
+    "popularity": 92,
+    "description": "После аварии на орбите астронавты ищут способ вернуться на Землю.",
+    "poster": "/films/gravity.webp",
+    "country": "Великобритания",
+    "genres": [
+      "Фантастика",
+      "Триллер"
+    ]
+  },
+  {
+    "id": "tenet",
+    "title": "Довод",
+    "year": 2020,
+    "externalRating": 7.3,
+    "popularity": 89,
+    "description": "Агент пытается предотвратить катастрофу с помощью технологии, обращающей ход времени.",
+    "poster": "/films/tenet.webp",
+    "country": "Великобритания",
+    "genres": [
+      "Триллер"
+    ]
+  }
+]
