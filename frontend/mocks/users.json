@@ -1,0 +1,37 @@
+[
+  {
+    "id": "demo-viewer",
+    "name": "cineviewer",
+    "email": "viewer@example.com",
+    "genres": [],
+    "favorites": [
+      "inception"
+    ],
+    "watchLater": [],
+    "ratings": {
+      "interstellar": 8
+    }
+  },
+  {
+    "id": "demo-rating-1",
+    "name": "rating-demo-1",
+    "email": "rating-demo-1@example.com",
+    "genres": [],
+    "favorites": [],
+    "watchLater": [],
+    "ratings": {
+      "interstellar": 9
+    }
+  },
+  {
+    "id": "demo-rating-2",
+    "name": "rating-demo-2",
+    "email": "rating-demo-2@example.com",
+    "genres": [],
+    "favorites": [],
+    "watchLater": [],
+    "ratings": {
+      "interstellar": 9
+    }
+  }
+]
