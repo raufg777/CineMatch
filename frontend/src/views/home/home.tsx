@@ -1,10 +1,12 @@
 import { Button, Stack, Typography } from "@mui/material"
 import { RouterLink } from "@/shared/ui/router-link"
-import { MovieRail, SearchPanel } from "@/widgets/movie-list/movie-components"
-import { popularMovies } from "@/entities/movie/model"
+import { FeaturedFilm, MovieRail, SearchPanel } from "@/widgets/movie-list/movie-components"
+import { featuredId, movies, popularMovies } from "@/entities/movie/model"
 import { Recommendations } from "@/widgets/recommendations/recommendations"
 
 export function Home() {
+  const featured = movies.find(movie => movie.id === featuredId)
+
   return (
     <Stack spacing={{ xs: 3, md: 4 }} data-screen="home" sx={{ pb: { md: 1 } }}>
       <Stack component="section" spacing={{ xs: 1.5, md: 2 }} sx={{
@@ -17,6 +19,7 @@ export function Home() {
           Открыть каталог
         </Button>
       </Stack>
+      {featured && <FeaturedFilm movie={featured} />}
       <Stack component="section" spacing={{ xs: 1.5, md: 3 }}>
         <Typography variant="h2">Популярные фильмы</Typography>
         <MovieRail movies={popularMovies.slice(0, 6)} endLink={{ href: "/catalog", label: "Весь каталог", actionLabel: "В каталог" }} />

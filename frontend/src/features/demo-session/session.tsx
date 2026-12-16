@@ -40,6 +40,7 @@ const Session = createContext<{
   account: DemoAccount | null
   removed: Record<SavedList, readonly string[]>
   update: (account: DemoAccount) => void
+  logout: () => void
   toggleSavedFilm: (list: SavedList, filmId: string) => void
 } | null>(null)
 
@@ -68,6 +69,16 @@ export function DemoSession({ children }: { children: ReactNode }) {
     }
   }
 
+  function logout() {
+    setAccount(null)
+    setRemoved(emptyRemoved)
+    try {
+      sessionStorage.removeItem(storageKey)
+    } catch {
+      // Keep session state in memory when browser storage is unavailable.
+    }
+  }
+
   function toggleSavedFilm(list: SavedList, filmId: string) {
     if (!account) return
 
@@ -80,7 +91,7 @@ export function DemoSession({ children }: { children: ReactNode }) {
     update({ ...account, [list]: saved })
   }
 
-  return <Session.Provider value={{ ready, account, removed, update, toggleSavedFilm }}>{children}</Session.Provider>
+  return <Session.Provider value={{ ready, account, removed, update, logout, toggleSavedFilm }}>{children}</Session.Provider>
 }
 
 export function useDemoSession() {

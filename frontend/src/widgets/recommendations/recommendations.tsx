@@ -9,7 +9,7 @@ import { useDemoSession, type DemoAccount } from "@/features/demo-session/sessio
 
 function selection(account: DemoAccount | null) {
   if (!account) {
-    return { title: "Популярные фильмы", description: "Войдите, чтобы получить персональные рекомендации.", movies: filmsByIds(recommendationsDemo.guestDesktopFilmIds) }
+    return { title: "Популярные фильмы", description: "Войдите, чтобы получить персональные рекомендации.", movies: [] }
   }
   if (Object.keys(account.ratings).length) {
     return {
@@ -32,15 +32,18 @@ export function Recommendations({ rail = false }: { rail?: boolean }) {
     return (
       <Stack component="section" spacing={{ xs: 1.5, md: 3 }}>
         <Typography variant="h2">{account ? result.title : "Рекомендации"}</Typography>
-        {!ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : account ? (
-          result.movies.length
-            ? <MovieRail movies={result.movies.slice(0, 6)}
-                endLink={{ href: "/recommendations", label: "Все рекомендации", actionLabel: "К рекомендациям" }} />
-            : <Typography>В подборке пока нет фильмов.</Typography>
-        ) : <Typography variant="body2" color="text.secondary">Войдите, чтобы получить персональную подборку.</Typography>}
-        <Button component={NextLink} href="/recommendations" color="secondary" sx={{
-          alignSelf: "start", minHeight: 36, px: 1, display: { md: account ? "none" : "inline-flex" },
-        }}>Все рекомендации</Button>
+        {!ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : account && result.movies.length ? (
+          <MovieRail movies={result.movies.slice(0, 6)} />
+        ) : (
+          <Stack spacing={1} alignItems="start">
+            <Typography variant="body2" color="text.secondary">
+              {account ? "В подборке пока нет фильмов." : "Войдите, чтобы получить персональную подборку."}
+            </Typography>
+            <Button component={NextLink} href="/catalog" variant="outlined" color="secondary" sx={{ minHeight: 36, px: 1 }}>
+              В каталог
+            </Button>
+          </Stack>
+        )}
       </Stack>
     )
   }
@@ -48,14 +51,16 @@ export function Recommendations({ rail = false }: { rail?: boolean }) {
   return (
     <Stack component="section" spacing={3} data-screen="recommendations">
       <Typography variant="h1">Рекомендации</Typography>
-      {!ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : (
+      {!ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : !account ? (
+        <Stack spacing={1}>
+          <Typography variant="body2" color="text.secondary">{result.description}</Typography>
+          <Button component={NextLink} href="/login" color="secondary" sx={{ alignSelf: "start", minHeight: 36, px: 1 }}>Войти</Button>
+        </Stack>
+      ) : (
         <>
-          <Stack spacing={1}>
-            <Typography variant="body2" color="text.secondary">{result.description}</Typography>
-            {!account && <Button component={NextLink} href="/login" color="secondary" sx={{ alignSelf: "start", minHeight: 36, px: 1 }}>Войти</Button>}
-          </Stack>
+          <Typography variant="body2" color="text.secondary">{result.description}</Typography>
           {result.movies.length
-            ? <MovieGrid movies={result.movies.slice(0, 4)} mobileOrder={!account ? popularMovies.slice(0, 4).map(movie => movie.id) : undefined} />
+            ? <MovieGrid movies={result.movies.slice(0, 4)} />
             : <Typography>В подборке пока нет фильмов.</Typography>}
         </>
       )}

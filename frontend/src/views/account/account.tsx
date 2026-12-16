@@ -3,6 +3,7 @@
 import { Alert, Box, Button, Card, Skeleton, Stack, Tab, Tabs, Typography } from "@mui/material"
 import NextLink from "next/link"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { SignInLink } from "@/features/demo-session/auth"
 import { GenrePicker } from "@/features/genre-preferences/genre-picker"
 import { MovieCard, MovieGrid, Poster } from "@/widgets/movie-list/movie-components"
@@ -31,7 +32,8 @@ function Preferences({ initial }: { initial: string[] }) {
 }
 
 export function Account() {
-  const { account, ready, removed, toggleSavedFilm } = useDemoSession()
+  const { account, ready, removed, logout, toggleSavedFilm } = useDemoSession()
+  const router = useRouter()
   const [tab, setTab] = useState(0)
 
   if (!ready) return <Skeleton variant="rounded" height={220} aria-label="Загрузка кабинета" />
@@ -42,7 +44,12 @@ export function Account() {
 
   return (
     <Stack spacing={3} data-screen="account">
-      <Typography variant="h1">Личный кабинет</Typography>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+        <Typography variant="h1">Личный кабинет</Typography>
+        <Button color="secondary" variant="outlined" onClick={() => { logout(); router.push("/") }} sx={{ flexShrink: 0 }}>
+          Выйти
+        </Button>
+      </Stack>
       <Tabs value={tab} onChange={(_, value: number) => setTab(value)} aria-label="Разделы личного кабинета"
         sx={{ bgcolor: "background.paper", borderRadius: 1, p: { xs: 0.5, md: 0 },
           "& .MuiTabs-list": { flexWrap: "wrap" }, "& .MuiTab-root": {
