@@ -29,11 +29,13 @@ docker compose run --rm --no-deps -T --entrypoint sh migrate -c 'PGPASSWORD=$POS
 ## Связи и ограничения
 
 - У фильма внутренний числовой `id`. Публичный `slug` уникален и сохраняет строки вроде `interstellar` из `films.json`. Ссылки на фильм в БД используют его числовой ID. Частичный уникальный индекс разрешает заполнить `featured_year` только у одного фильма во всём каталоге.
+- `movies.country_code` — необязательный внешний ключ на `countries.code`. Русское название хранится в `countries.name_rus`. Для нового кода сначала добавьте запись в справочник. Страну, на которую ссылается фильм, удалить нельзя.
 - В `ratings`, `favorites` и `watch_later` составной PK `(user_id, movie_id)` обеспечивает уникальность пары в каждой таблице. Списки независимы. Удаление пользователя или фильма каскадно удаляет его строки из этих трёх таблиц.
 - В `movie_genres` и `user_genres` составные PK обеспечивают уникальность пар. Удаление фильма удаляет его связи с жанрами, удаление пользователя удаляет его предпочтения. Удаление жанра запрещено, пока есть хотя бы одна связь с фильмом или пользователем (`RESTRICT`). В `movie_genres` позиции также уникальны в пределах фильма.
 - `watch_links` связывает фильм с нулём или несколькими ссылками. Удаление фильма каскадно удаляет его ссылки. Сочетание `(movie_id, region_code, url)` уникально. Источник и время проверки обязательны. Ссылки на главные страницы платформ из моков служат тестовыми примерами и не загружаются в БД.
 - `ratings.value` имеет тип `SMALLINT` и ограничение `CHECK` на диапазон `1–10`. Будущий Backend проверяет целочисленность входного значения до приведения типа и при замене оценки обновляет `updated_at`. Средняя оценка вычисляется по актуальным голосам и округляется до одного знака при отображении. При отсутствии оценок среднее равно `NULL`.
-- `users.email` хранится в нижнем регистре, без крайних пробельных символов и с ограничением уникальности. `users.password_hash` предназначено для хеша. Выбор алгоритма, формата хеша и способа авторизации относится к этапу Backend.
+- `users.email` хранится в нижнем регистре, без крайних пробельных символов и с ограничением уникальности. Backend сохраняет в `users.password_hash` хеш Argon2id. Аккаунты с маркером `!cinematch-seed-no-login` не могут войти.
+- `auth_sessions` хранит хеш токена cookie, ссылку на пользователя и время истечения. Выход удаляет текущую сессию. При удалении пользователя его сессии удаляются каскадно.
 - При известной `release_date` её год должен совпадать с `release_year`. Для признака новизны используется точная дата. Если известен только год, новизна остаётся неопределённой.
 
 Внешний рейтинг независим от голосов CineMatch. В требованиях выбор показателя для фильтра и сортировки отмечен как открытый, а в дизайне для них указан внешний рейтинг. Схема поддерживает это правило, сохраняя `external_rating` отдельно. [Требования](requirements.md) · [Решения](decisions.md) · [Дизайн](design.md)
@@ -55,7 +57,7 @@ docker compose run --rm --no-deps -T --entrypoint sh migrate -c 'PGPASSWORD=$POS
 | Фильм `id`                          | `movies.slug`. Внутренний `movies.id` генерирует БД                                                                                   |
 | `title`, `description`, `poster`    | `movies.title`, `movies.description`, `movies.poster`                                                                                 |
 | `year`, `featuredYear`              | `movies.release_year`, `movies.featured_year`. `movies.release_date` учитывает точную дату, если она известна                         |
-| `country`                           | `movies.country_code`. Название страны сопоставляется с двухбуквенным кодом                                                           |
+| `country`                           | `movies.country_code → countries.code → countries.name_rus`. При `NULL` поле отсутствует                                            |
 | Фильм `genres[]`                    | `movie_genres.movie_id`, `movie_genres.genre_id`, `movie_genres.position` и `genres.name`                                             |
 | Справочник `genres.json`            | `genres.name`, `genres.position`                                                                                                      |
 | `externalRating`, `popularity`      | `movies.external_rating`, `movies.popularity`                                                                                         |
@@ -75,6 +77,7 @@ docker compose run --rm --no-deps -T --entrypoint sh migrate -c 'PGPASSWORD=$POS
 
 ```mermaid
 erDiagram
+    countries |o--o{ movies : "страна производства"
     movies ||--o{ movie_genres : "имеет жанры"
     genres ||--o{ movie_genres : "связан с фильмами"
     users ||--o{ ratings : "ставит оценки"
@@ -84,6 +87,7 @@ erDiagram
     users ||--o{ watch_later : "откладывает просмотр"
     movies ||--o{ watch_later : "входит в список"
     users ||--o{ user_genres : "выбирает жанры"
+    users ||--o{ auth_sessions : "входит в аккаунт"
     genres ||--o{ user_genres : "входит в предпочтения"
     movies ||--o{ watch_links : "имеет ссылки"
 
@@ -95,10 +99,14 @@ erDiagram
         date release_date "NULL"
         text description
         text poster
-        text country_code "NULL"
+        text country_code FK "NULL"
         smallint featured_year "NULL, один выбор на каталог"
         numeric external_rating "NULL"
         numeric popularity "NULL"
+    }
+    countries {
+        text code PK
+        text name_rus
     }
     genres {
         integer id PK
@@ -111,6 +119,12 @@ erDiagram
         text email UK
         text password_hash
         timestamptz created_at
+    }
+    auth_sessions {
+        bytea token_hash PK
+        uuid user_id FK
+        timestamptz created_at
+        timestamptz expires_at
     }
     movie_genres {
         bigint movie_id PK, FK

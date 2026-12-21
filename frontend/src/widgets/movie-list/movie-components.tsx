@@ -6,7 +6,7 @@ import FilterList from "@mui/icons-material/FilterList"
 import { Box, Button, Card, Chip, Dialog, DialogContent, DialogTitle, IconButton, InputBase, Stack, Typography } from "@mui/material"
 import NextLink from "next/link"
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react"
-import { featuredId, moviePath, type Movie } from "@/entities/movie/model"
+import { moviePath, type Movie } from "@/entities/movie/model"
 import { FavoriteButton } from "@/features/favorite-movie/favorite-button"
 
 export function Poster({ movie }: { movie: Movie }) {
@@ -34,9 +34,14 @@ export function FeaturedFilm({ movie }: { movie: Movie }) {
       <Box sx={{ display: { md: "none" } }}><Poster movie={movie} /></Box>
       <Box aria-hidden="true" className="featured-art" sx={{
         position: "absolute", right: 0, top: 0, bottom: 0, width: "40.86%", display: { xs: "none", md: "block" },
-        background: "url('/illustrations/featured-dune.webp') right center / cover no-repeat", transformOrigin: "right center",
+        background: movie.id === "dune-part-two" ? "url('/illustrations/featured-dune.webp') right center / cover no-repeat" : "background.default",
+        transformOrigin: "right center",
         transition: "transform 400ms, opacity 400ms", "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-      }} />
+      }}>
+        {movie.id !== "dune-part-two" && <Box component="img" src={movie.poster} alt="" sx={{
+          display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center",
+        }} />}
+      </Box>
       <Stack spacing={0.75} alignItems="start" sx={{ zIndex: 1, maxWidth: { md: 465 } }}>
         <Typography color="primary" variant="body1" fontWeight={700} sx={{ fontSize: 20 }}>
           Фильм года<Box component="span" sx={{ display: { md: "none" } }}> · {movie.featuredYear}</Box>
@@ -77,7 +82,7 @@ export function MovieCard({ movie, compact = false, horizontal = false, showFeat
   showFeatured?: boolean
   allowFavorite?: boolean
 }) {
-  const filmOfYear = showFeatured && movie.id === featuredId
+  const filmOfYear = showFeatured && movie.featuredYear !== undefined
   const sidePoster = { xs: compact || horizontal, md: horizontal }
   const compactWidth = horizontal ? 72 : 80
   return (

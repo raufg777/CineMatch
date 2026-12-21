@@ -3,36 +3,32 @@
 import { Button, Skeleton, Stack, Typography } from "@mui/material"
 import NextLink from "next/link"
 import { MovieGrid, MovieRail } from "@/widgets/movie-list/movie-components"
-import recommendationsDemo from "../../../mocks/demo/recommendations.json"
-import { filmsByIds, movies, popularMovies } from "@/entities/movie/model"
-import { useDemoSession, type DemoAccount } from "@/features/demo-session/session"
+import type { Movie } from "@/entities/movie/model"
+import { useSession } from "@/features/demo-session/session"
+import type { AccountData } from "@/shared/api/backend"
+import { PageError } from "@/shared/ui/page-status"
 
-function selection(account: DemoAccount | null) {
+function selection(account: AccountData | null, movies: readonly Movie[]) {
   if (!account) {
     return { title: "Популярные фильмы", description: "Войдите, чтобы получить персональные рекомендации.", movies: [] }
   }
-  if (Object.keys(account.ratings).length) {
-    return {
-      title: "Персональные рекомендации", description: "Подборка на основе ваших оценок.",
-      movies: filmsByIds(recommendationsDemo.personalFilmIds).filter(movie => account.ratings[movie.id] === undefined),
-    }
-  }
+  const unseen = movies.filter(movie => account.ratings[movie.id] === undefined)
   if (account.genres.length) {
     return { title: "По любимым жанрам", description: "Подборка по выбранным жанрам.",
-      movies: movies.filter(movie => movie.genres.some(genre => account.genres.includes(genre))) }
+      movies: unseen.filter(movie => movie.genres.some(genre => account.genres.includes(genre))) }
   }
-  return { title: "Популярные фильмы", description: "Начальная подборка по популярности.", movies: popularMovies }
+  return { title: "Популярные фильмы", description: "Подборка по популярности.", movies: unseen.filter(movie => movie.popularity !== undefined) }
 }
 
-export function Recommendations({ rail = false }: { rail?: boolean }) {
-  const { account, ready } = useDemoSession()
-  const result = selection(account)
+export function Recommendations({ rail = false, movies }: { rail?: boolean; movies: readonly Movie[] }) {
+  const { account, ready, failed, reload } = useSession()
+  const result = selection(account, movies)
 
   if (rail) {
     return (
       <Stack component="section" spacing={{ xs: 1.5, md: 3 }}>
         <Typography variant="h2">{account ? result.title : "Рекомендации"}</Typography>
-        {!ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : account && result.movies.length ? (
+        {failed ? <PageError onRetry={reload} /> : !ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : account && result.movies.length ? (
           <MovieRail movies={result.movies.slice(0, 6)} />
         ) : (
           <Stack spacing={1} alignItems="start">
@@ -51,7 +47,7 @@ export function Recommendations({ rail = false }: { rail?: boolean }) {
   return (
     <Stack component="section" spacing={3} data-screen="recommendations">
       <Typography variant="h1">Рекомендации</Typography>
-      {!ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : !account ? (
+      {failed ? <PageError onRetry={reload} /> : !ready ? <Skeleton variant="rounded" height={180} aria-label="Загрузка рекомендаций" /> : !account ? (
         <Stack spacing={1}>
           <Typography variant="body2" color="text.secondary">{result.description}</Typography>
           <Button component={NextLink} href="/login" color="secondary" sx={{ alignSelf: "start", minHeight: 36, px: 1 }}>Войти</Button>

@@ -1,101 +1,115 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
-import demoAuth from "../../../mocks/demo/auth.json"
-import userFixtures from "../../../mocks/users.json"
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
+import { apiStatus, backendRequest, jsonRequest, type AccountData, type SavedList, type SavedRating } from "@/shared/api/backend"
 
-export type DemoAccount = {
-  name: string
-  email: string
-  genres: string[]
-  favorites: string[]
-  watchLater: string[]
-  ratings: Record<string, number>
-}
-
-type SavedList = "favorites" | "watchLater"
 const emptyRemoved: Record<SavedList, readonly string[]> = { favorites: [], watchLater: [] }
-
-const demoUser = userFixtures.find(user => user.id === demoAuth.userId)
-if (!demoUser) throw new Error("Demo user is missing from users.json")
-
-export const demoEmail = demoUser.email
-export const demoPassword = demoAuth.password
-export const demoAccount: DemoAccount = {
-  name: demoUser.name,
-  email: demoUser.email,
-  favorites: demoUser.favorites,
-  watchLater: demoUser.watchLater,
-  genres: demoUser.genres,
-  ratings: demoUser.ratings,
-}
-const storageKey = "cinematch.demo-account"
-
-export function newAccount(name: string, email: string): DemoAccount {
-  return { name, email, genres: [], favorites: [], watchLater: [], ratings: {} }
-}
-
-const Session = createContext<{
+type Session = {
+  account: AccountData | null
   ready: boolean
-  account: DemoAccount | null
-  removed: Record<SavedList, readonly string[]>
-  update: (account: DemoAccount) => void
-  logout: () => void
-  toggleSavedFilm: (list: SavedList, filmId: string) => void
-} | null>(null)
+  failed: boolean
+  removed: typeof emptyRemoved
+  reload: () => Promise<void>
+  signIn: (email: string, password: string, name?: string) => Promise<void>
+  logout: () => Promise<void>
+  rate: (slug: string, value: number) => Promise<SavedRating>
+  saveGenres: (genres: string[]) => Promise<void>
+  toggleSavedFilm: (list: SavedList, slug: string) => Promise<void>
+}
 
-export function DemoSession({ children }: { children: ReactNode }) {
-  const [account, setAccount] = useState<DemoAccount | null>(null)
+const Context = createContext<Session | null>(null)
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [account, setAccount] = useState<AccountData | null>(null)
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [removed, setRemoved] = useState(emptyRemoved)
+  const revision = useRef(0)
 
-  useEffect(() => {
-    try {
-      const stored = sessionStorage.getItem(storageKey)
-      if (stored) setAccount(JSON.parse(stored))
-    } catch {
-      // A demo session can also run with browser storage disabled.
-    }
+  const replace = useCallback((next: AccountData | null) => {
+    revision.current += 1
+    setAccount(next)
+    setRemoved(emptyRemoved)
+    setFailed(false)
     setReady(true)
   }, [])
 
-  function update(nextAccount: DemoAccount) {
-    if (account?.email !== nextAccount.email) setRemoved(emptyRemoved)
-    setAccount(nextAccount)
+  const reload = useCallback(async () => {
+    const request = ++revision.current
+    setReady(false)
+    setFailed(false)
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify(nextAccount))
-    } catch {
-      // Keep session state in memory when browser storage is unavailable.
+      const data = await backendRequest<AccountData>("/me")
+      if (request === revision.current) replace(data)
+    } catch (error) {
+      if (request !== revision.current) return
+      replace(null)
+      setFailed(apiStatus(error) !== 401)
+    }
+  }, [replace])
+
+  useEffect(() => {
+    void reload()
+    return () => { revision.current += 1 }
+  }, [reload])
+
+  async function signIn(email: string, password: string, name?: string) {
+    const data = await backendRequest<AccountData>(name === undefined ? "/auth/login" : "/auth/register",
+      jsonRequest("POST", { email, password, ...(name === undefined ? {} : { name }) }))
+    replace(data)
+  }
+
+  async function logout() {
+    await backendRequest<void>("/auth/logout", { method: "POST" })
+    replace(null)
+  }
+
+  async function change<T>(path: string, init: RequestInit, apply: (current: AccountData, result: T) => AccountData) {
+    const request = revision.current
+    try {
+      const result = await backendRequest<T>(path, init)
+      if (request === revision.current) setAccount(current => current && apply(current, result))
+      return { result, current: request === revision.current }
+    } catch (error) {
+      if (request === revision.current && apiStatus(error) === 401) replace(null)
+      throw error
     }
   }
 
-  function logout() {
-    setAccount(null)
-    setRemoved(emptyRemoved)
-    try {
-      sessionStorage.removeItem(storageKey)
-    } catch {
-      // Keep session state in memory when browser storage is unavailable.
-    }
+  async function rate(slug: string, value: number) {
+    const { result } = await change<SavedRating>(`/me/ratings/${encodeURIComponent(slug)}`, jsonRequest("PUT", { value }),
+      (current, response) => ({ ...current, ratings: { ...current.ratings, [slug]: response.value } }))
+    return result
   }
 
-  function toggleSavedFilm(list: SavedList, filmId: string) {
-    if (!account) return
+  async function saveGenres(genres: string[]) {
+    await change<{ genres: string[] }>("/me/genres", jsonRequest("PUT", { genres }),
+      (current, response) => ({ ...current, genres: response.genres }))
+  }
 
-    const removing = account[list].includes(filmId)
-    const saved = removing ? account[list].filter(id => id !== filmId) : [...account[list], filmId]
-    setRemoved(previous => {
-      const otherIds = previous[list].filter(id => id !== filmId)
-      return { ...previous, [list]: removing ? [...otherIds, filmId] : otherIds }
+  async function toggleSavedFilm(list: SavedList, slug: string) {
+    const collection = list === "favorites" ? "favorites" : "watch-later"
+    const method = account?.[list].includes(slug) ? "DELETE" : "PUT"
+    const { result, current } = await change<{ saved: boolean }>(
+      `/me/${collection}/${encodeURIComponent(slug)}`, { method },
+      (previous, response) => {
+        const rest = previous[list].filter(id => id !== slug)
+        return { ...previous, [list]: response.saved ? [...rest, slug] : rest }
+      },
+    )
+    if (current) setRemoved(previous => {
+      const rest = previous[list].filter(id => id !== slug)
+      return { ...previous, [list]: result.saved ? rest : [...rest, slug] }
     })
-    update({ ...account, [list]: saved })
   }
 
-  return <Session.Provider value={{ ready, account, removed, update, logout, toggleSavedFilm }}>{children}</Session.Provider>
+  return <Context.Provider value={{ account, ready, failed, removed, reload, signIn, logout, rate, saveGenres, toggleSavedFilm }}>
+    {children}
+  </Context.Provider>
 }
 
-export function useDemoSession() {
-  const session = useContext(Session)
-  if (!session) throw new Error("DemoSession is required")
+export function useSession() {
+  const session = useContext(Context)
+  if (!session) throw new Error("SessionProvider is required")
   return session
 }
