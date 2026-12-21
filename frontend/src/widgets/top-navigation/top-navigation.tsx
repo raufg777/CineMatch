@@ -3,7 +3,7 @@
 import { Box, Button, Paper, Stack } from "@mui/material"
 import { usePathname } from "next/navigation"
 import NextLink from "next/link"
-import { useDemoSession } from "@/features/demo-session/session"
+import { useSession } from "@/features/demo-session/session"
 
 const links = [
   { href: "/", label: "Главная" },
@@ -15,7 +15,7 @@ const activeStyle = { color: "text.primary", bgcolor: "#39334D", boxShadow: "ins
 
 export function TopNavigation() {
   const pathname = usePathname()
-  const { account } = useDemoSession()
+  const { account } = useSession()
   const accountPath = account ? "/account" : "/login"
   const accountActive = pathname === "/account"
 

@@ -2,6 +2,8 @@
 
 import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined"
 import BoltOutlined from "@mui/icons-material/BoltOutlined"
+import CheckBoxOutlineBlankRounded from "@mui/icons-material/CheckBoxOutlineBlankRounded"
+import CheckBoxRounded from "@mui/icons-material/CheckBoxRounded"
 import ExploreOutlined from "@mui/icons-material/ExploreOutlined"
 import LocalFireDepartmentOutlined from "@mui/icons-material/LocalFireDepartmentOutlined"
 import ModeNightOutlined from "@mui/icons-material/ModeNightOutlined"
@@ -9,16 +11,23 @@ import SearchOutlined from "@mui/icons-material/SearchOutlined"
 import SentimentSatisfiedAltOutlined from "@mui/icons-material/SentimentSatisfiedAltOutlined"
 import TheatersOutlined from "@mui/icons-material/TheatersOutlined"
 import { Box, Checkbox, FormControlLabel, FormGroup, Typography } from "@mui/material"
-import { genres } from "@/entities/genre/model"
 
-const icons = [AutoAwesomeOutlined, TheatersOutlined, SentimentSatisfiedAltOutlined, LocalFireDepartmentOutlined,
-  BoltOutlined, ExploreOutlined, SearchOutlined, ModeNightOutlined]
+const icons: ReadonlyMap<string, typeof TheatersOutlined> = new Map([
+  ["Фантастика", AutoAwesomeOutlined],
+  ["Драма", TheatersOutlined],
+  ["Комедия", SentimentSatisfiedAltOutlined],
+  ["Боевик", LocalFireDepartmentOutlined],
+  ["Триллер", BoltOutlined],
+  ["Приключения", ExploreOutlined],
+  ["Детектив", SearchOutlined],
+  ["Ужасы", ModeNightOutlined],
+])
 
-export function GenrePicker({ selected, onChange }: { selected: string[]; onChange: (genres: string[]) => void }) {
+export function GenrePicker({ genres, selected, onChange }: { genres: string[]; selected: string[]; onChange: (genres: string[]) => void }) {
   return (
     <FormGroup sx={{ width: "100%", display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }, gap: 1.5 }}>
-      {genres.map((genre, index) => {
-        const Icon = icons[index] ?? TheatersOutlined
+      {genres.map(genre => {
+        const Icon = icons.get(genre) ?? TheatersOutlined
         const checked = selected.includes(genre)
         return (
           <FormControlLabel key={genre} labelPlacement="start" label={
@@ -33,8 +42,9 @@ export function GenrePicker({ selected, onChange }: { selected: string[]; onChan
             <Checkbox color="secondary" checked={checked} onChange={(_, on) => {
               onChange(on ? [...selected, genre] : selected.filter(item => item !== genre))
             }}
-              icon={<Box sx={{ width: 20, height: 20, borderRadius: "50%", border: 1, borderColor: "secondary.main" }} />}
-              sx={{ p: 0.75 }} />
+              icon={<CheckBoxOutlineBlankRounded />}
+              checkedIcon={<CheckBoxRounded />}
+              sx={{ p: 0.75, color: "text.secondary" }} />
           } sx={{
             m: 0, px: 1.5, minHeight: 64, justifyContent: "space-between", borderRadius: 1,
             bgcolor: checked ? "#302747" : "background.default", border: 1, borderColor: checked ? "secondary.main" : "divider",

@@ -5,20 +5,31 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { SignInLink } from "@/features/demo-session/auth"
 import { GenrePicker } from "@/features/genre-preferences/genre-picker"
-import { useDemoSession } from "@/features/demo-session/session"
+import { useSession } from "@/features/demo-session/session"
+import { PageError } from "@/shared/ui/page-status"
 
-export function Onboarding({ next }: { next?: string }) {
-  const { account, ready, update } = useDemoSession()
+export function Onboarding({ next, genres }: { next?: string; genres: string[] }) {
+  const { account, ready, failed, reload, saveGenres } = useSession()
   const [selected, setSelected] = useState<string[]>([])
   const [selectionError, setSelectionError] = useState(false)
+  const [saveError, setSaveError] = useState(false)
+  const [pending, setPending] = useState(false)
   const router = useRouter()
   if (!ready) return <Skeleton variant="rounded" height={220} aria-label="Загрузка" />
+  if (failed) return <PageError onRetry={reload} />
   if (!account) return <Stack spacing={2}><Typography variant="h1">Любимые жанры</Typography><SignInLink /></Stack>
 
-  function complete(selection: string[]) {
-    if (!account) return
-    update({ ...account, genres: selection })
-    router.push(next ?? "/recommendations")
+  async function complete(selection: string[]) {
+    setPending(true)
+    setSaveError(false)
+    try {
+      if (selection.length) await saveGenres(selection)
+      router.push(next ?? "/recommendations")
+    } catch {
+      setSaveError(true)
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -41,11 +52,12 @@ export function Onboarding({ next }: { next?: string }) {
       <Card role="group" aria-label="Выбор любимых жанров" elevation={0}
         sx={{ p: { xs: 2, md: 4 }, minHeight: { md: 548 }, display: "grid", alignContent: "center" }}>
         <Stack spacing={{ xs: 1.5, md: 7.5 }}>
-          <GenrePicker selected={selected} onChange={value => { setSelected(value); setSelectionError(false) }} />
+          <GenrePicker genres={genres} selected={selected} onChange={value => { setSelected(value); setSelectionError(false) }} />
           {selectionError && <Alert severity="error">Выберите хотя бы один жанр или пропустите этот шаг.</Alert>}
+          {saveError && <Alert severity="error">Не удалось сохранить жанры. Попробуйте ещё раз.</Alert>}
           <Stack direction="row" justifyContent="space-between" gap={1}>
-            <Button color="secondary" onClick={() => complete([])} sx={{ px: 1 }}>Пропустить</Button>
-            <Button variant="contained" onClick={() => {
+            <Button disabled={pending} color="secondary" onClick={() => complete([])} sx={{ px: 1 }}>Пропустить</Button>
+            <Button loading={pending} variant="contained" onClick={() => {
               if (!selected.length) { setSelectionError(true); return }
               complete(selected)
             }} sx={{ minHeight: 40 }}>Продолжить</Button>
