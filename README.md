@@ -57,7 +57,27 @@
 
 ## Локальный запуск
 
-Требуются Node.js 20.9 или новее и npm. Для разработки выполните команды из корня репозитория.
+Для разработки через Compose нужен Docker Desktop. Используйте существующий корневой `.env`. При первом запуске скопируйте `.env.example` в `.env` и задайте `POSTGRES_PASSWORD`. Если Next.js или FastAPI уже запущены вручную на портах 3000 и 8000, остановите эти процессы перед запуском Compose.
+
+```powershell
+docker compose up -d --build
+```
+
+| Сервис | Адрес |
+|---|---|
+| Next.js | [localhost:3000](http://localhost:3000) |
+| FastAPI и Swagger UI | [localhost:8000/docs](http://localhost:8000/docs) |
+| Adminer | [localhost:8080](http://localhost:8080) |
+
+Compose ждёт готовности PostgreSQL, применяет миграции и запускает FastAPI и Next.js. Backend обращается к `db:5432`, а сервер Next.js — к `http://backend:8000`. Из браузера открывайте `http://localhost:3000`, этот адрес используется для проверки `Origin`. В Adminer выберите PostgreSQL, укажите сервер `db` и возьмите имя пользователя, пароль и название базы из корневого `.env`.
+
+Изменения в `frontend/src`, `frontend/public` и `backend/app` подхватываются автоматически. После изменения зависимостей повторите `docker compose up -d --build`. Для просмотра логов используйте `docker compose logs -f frontend backend`. Команда `docker compose stop` останавливает окружение и сохраняет данные в томе `postgres_data`.
+
+Чтобы наполнить чистую БД тестовым каталогом, выполните `docker compose run --rm seed`.
+
+### Next.js вне Docker
+
+Для запуска интерфейса напрямую нужны Node.js 20.9 или новее и npm. Выполняйте команды из корня репозитория.
 
 ```powershell
 cd frontend
@@ -75,7 +95,7 @@ npm exec --no -- tsc --noEmit
 npm run start
 ```
 
-### Локальный PostgreSQL
+### Только PostgreSQL в Docker
 
 Запустите Docker Desktop и выполняйте команды из корня репозитория. При первом запуске создайте `.env` из шаблона и задайте свой `POSTGRES_PASSWORD`. Если `.env` уже существует, используйте его настройки. Git игнорирует этот файл.
 
@@ -87,7 +107,7 @@ if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -D
 
 ```powershell
 docker compose config --quiet
-docker compose up -d --no-recreate
+docker compose up -d --no-recreate db migrate
 docker compose wait migrate
 docker compose ps -a
 ```
@@ -100,7 +120,7 @@ docker compose exec db psql -h 127.0.0.1 -U cinematch -d cinematch -W -c 'SELECT
 
 Состояние `Exited (0)` у `migrate` означает успешное завершение. При ошибке выведите `docker compose logs migrate`. Для остановки используйте `docker compose stop`. Данные сохраняются в именованном томе `postgres_data`. Значения `POSTGRES_DB`, `POSTGRES_USER` и `POSTGRES_PASSWORD` инициализируют пустой том при первом запуске. [Порядок миграций](docs/database.md)
 
-### Локальный Backend
+### FastAPI вне Docker
 
 Для запуска нужны Python 3.11 или новее и работающая PostgreSQL с применённой схемой. Backend читает `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_PORT` из корневого `.env` и подключается к `127.0.0.1`. Порт PostgreSQL по умолчанию — `5432`. Зависимости описаны в [backend/pyproject.toml](backend/pyproject.toml).
 

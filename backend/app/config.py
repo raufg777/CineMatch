@@ -23,7 +23,7 @@ def database_conninfo() -> str:
         raise RuntimeError(f"Missing database settings: {', '.join(missing)}")
 
     return make_conninfo(
-        host="127.0.0.1",
+        host=environ.get("POSTGRES_HOST") or "127.0.0.1",
         port=environ.get("POSTGRES_PORT") or "5432",
         dbname=environ["POSTGRES_DB"],
         user=environ["POSTGRES_USER"],

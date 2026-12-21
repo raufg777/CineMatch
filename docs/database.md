@@ -5,7 +5,7 @@
 Запустите проект из корня репозитория. Сервис `migrate` стартует после готовности PostgreSQL и завершает работу после проверки всех миграций.
 
 ```powershell
-docker compose up -d --no-recreate
+docker compose up -d --no-recreate db migrate
 docker compose wait migrate
 docker compose logs migrate
 ```
@@ -21,7 +21,7 @@ docker compose logs migrate
 После запуска БД и завершения миграций выполните из корня репозитория:
 
 ```powershell
-docker compose run --rm --no-deps -T --entrypoint sh migrate -c 'PGPASSWORD=$POSTGRES_PASSWORD exec psql -X -h db -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1 -f /cinematch/db/seed.sql'
+docker compose run --rm seed
 ```
 
 [`db/seed.sql`](../db/seed.sql) содержит данные из `frontend/mocks/films.json`, `genres.json` и `users.json`. Он выполняется одной транзакцией и добавляет только отсутствующие записи. Существующие оценки и списки не перезаписываются. Строковые ID фильмов сохранены в `movies.slug` и используются для поиска числовых внешних ключей. У тестовых аккаунтов стабильные UUID и маркер `!cinematch-seed-no-login` вместо хеша, пригодного для входа. Примеры ссылок на платформы пропущены.
