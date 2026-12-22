@@ -26,7 +26,7 @@ export async function Home() {
         <Typography variant="h2">Популярные фильмы</Typography>
         <MovieRail movies={popularMovies.slice(0, 6)} endLink={{ href: "/catalog", label: "Весь каталог", actionLabel: "В каталог" }} />
       </Stack>
-      <Recommendations movies={items} rail />
+      <Recommendations rail />
     </Stack>
   )
 }

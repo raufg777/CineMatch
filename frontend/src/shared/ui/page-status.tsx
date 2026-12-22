@@ -1,7 +1,7 @@
 "use client"
 
 import { Alert, Button, Link, Skeleton, Stack, Typography } from "@mui/material"
-import NextLink from "next/link"
+import { RouterLink as NextLink } from "@/shared/ui/router-link"
 
 export function PageLoading() {
   return (

@@ -24,7 +24,32 @@ docker compose logs migrate
 docker compose run --rm seed
 ```
 
-[`db/seed.sql`](../db/seed.sql) содержит данные из `frontend/mocks/films.json`, `genres.json` и `users.json`. Он выполняется одной транзакцией и добавляет только отсутствующие записи. Существующие оценки и списки не перезаписываются. Строковые ID фильмов сохранены в `movies.slug` и используются для поиска числовых внешних ключей. У тестовых аккаунтов стабильные UUID и маркер `!cinematch-seed-no-login` вместо хеша, пригодного для входа. Примеры ссылок на платформы пропущены.
+[`db/seed.sql`](../db/seed.sql) добавляет начальные жанры и тестовые аккаунты из `frontend/mocks/genres.json` и `users.json`. Он выполняется одной транзакцией и вставляет только отсутствующие записи. У тестовых аккаунтов стабильные UUID и маркер `!cinematch-seed-no-login`. Фильмы и связанные данные загружаются отдельным импортом каталога.
+
+## Импорт каталога
+
+[Порядок импорта и проверки](../ml/README.md) описывает пилот, полную загрузку и карту MovieLens. Миграция `004_catalog_import.sql` добавляет устойчивую привязку URL источника к существующему `movies.id` и позволяет оставить описание или постер пустыми. Жанры добавляются к существующим связям. Оценки пользователей сайта по-прежнему хранятся в `ratings`.
+
+## Перенос каталога
+
+Архив [cinematch-catalog.dump](../db/cinematch-catalog.dump) содержит схему PostgreSQL 16, журнал миграций, страны, жанры, фильмы, связи с жанрами, ссылки просмотра и привязки источников. Архив сохраняет ID и последовательности. Таблицы аккаунтов, сессий, пользовательских оценок, жанровых предпочтений и списков создаются пустыми.
+
+На новом компьютере из корня проекта запустите только сервис базы с настроенным `.env`. Восстанавливайте архив в пустую базу. В командах ниже `cinematch` — стандартные значения имени базы и пользователя. Для других настроек используйте свои `POSTGRES_DB` и `POSTGRES_USER`.
+
+```powershell
+docker compose up -d --wait db
+docker compose cp ./db/cinematch-catalog.dump db:/tmp/cinematch-catalog.dump
+docker compose exec -T db pg_restore -U cinematch -d cinematch --no-owner --no-privileges --exit-on-error --single-transaction /tmp/cinematch-catalog.dump
+docker compose up -d --build
+```
+
+Для внешнего PostgreSQL создайте пустую базу и используйте локальный `pg_restore` с адресом сервера.
+
+```powershell
+pg_restore --host db.example.org --username cinematch --dbname cinematch --no-owner --no-privileges --exit-on-error --single-transaction ./db/cinematch-catalog.dump
+```
+
+Гибридные рекомендации используют файл `ml/artifacts/movielens_similarity.npz` из проекта. Локальные копии затронутых записей хранятся отдельно в `db/local-backups`.
 
 ## Связи и ограничения
 

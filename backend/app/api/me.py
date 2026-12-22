@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from ..db import Database
 from ..repositories import accounts
 from ..repositories.ratings import save_rating
-from ..schemas import Account, GenreSelection, RatingInput, SavedFilm, SavedRating
-from ..security import CurrentUser, require_origin, unauthorized
+from ..repositories.recommendations import get_recommendations
+from ..schemas import Account, GenreSelection, RatingInput, RecommendationFilters, RecommendationPage, SavedFilm, SavedRating
+from ..security import CurrentUser, current_user, require_origin, unauthorized
 
 router = APIRouter(prefix="/api/me", tags=["account"])
 
@@ -15,6 +18,17 @@ def me(user_id: CurrentUser, connection: Database) -> Account:
     if account is None:
         raise unauthorized()
     return Account.model_validate(account)
+
+
+@router.get("/recommendations", response_model_exclude_unset=True)
+def recommendations(
+    request: Request,
+    connection: Database,
+    filters: Annotated[RecommendationFilters, Query()],
+) -> RecommendationPage:
+    # Set the snapshot before the session lookup, which also reads from PostgreSQL.
+    connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+    return get_recommendations(connection, current_user(request, connection), filters.limit, filters.offset)
 
 
 @router.put("/ratings/{slug}", dependencies=[Depends(require_origin)])

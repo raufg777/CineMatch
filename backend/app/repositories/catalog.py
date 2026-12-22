@@ -94,6 +94,17 @@ def get_movie(connection: Connection[DictRow], slug: str) -> Movie | None:
     return _movie(row) if row is not None else None
 
 
+def get_movies_by_ids(connection: Connection[DictRow], ids: list[int]) -> dict[int, Movie]:
+    if not ids:
+        return {}
+    rows = connection.execute(
+        sql.SQL("SELECT m.id AS movie_id, {} {} WHERE m.id = ANY(%s)")
+        .format(_MOVIE_COLUMNS, _MOVIE_SOURCE),
+        (ids,),
+    )
+    return {row["movie_id"]: _movie(row) for row in rows}
+
+
 def get_genres(connection: Connection[DictRow]) -> list[str]:
     rows = connection.execute("SELECT name FROM public.genres ORDER BY position").fetchall()
     return [row["name"] for row in rows]

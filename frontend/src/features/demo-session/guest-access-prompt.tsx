@@ -1,7 +1,7 @@
 "use client"
 
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material"
-import NextLink from "next/link"
+import { RouterLink as NextLink } from "@/shared/ui/router-link"
 import { useId } from "react"
 import { moviePath, type Movie } from "@/entities/movie/model"
 
