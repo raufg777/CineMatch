@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    BLIS_NUM_THREADS=1 \
+    VECLIB_MAXIMUM_THREADS=1 \
+    NUMEXPR_NUM_THREADS=1 \
+    CINEMATCH_COLLABORATIVE_PATH=/app/ml/artifacts/movielens_similarity.npz
+
+COPY backend/pyproject.toml ./
+COPY backend/app ./app
+COPY ml/pyproject.toml ./recommender/
+COPY ml/cinematch_ml ./recommender/cinematch_ml
+
+RUN pip install --no-cache-dir ./recommender .
+
+ARG INCLUDE_COLLABORATIVE_MODEL=0
+RUN --mount=type=bind,source=ml/artifacts/movielens_similarity.npz,target=/tmp/movielens_similarity.npz,readonly \
+    if [ "$INCLUDE_COLLABORATIVE_MODEL" = "1" ]; then \
+        mkdir -p /app/ml/artifacts && \
+        cp /tmp/movielens_similarity.npz "$CINEMATCH_COLLABORATIVE_PATH"; \
+    fi
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

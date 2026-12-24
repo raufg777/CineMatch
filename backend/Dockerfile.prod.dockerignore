@@ -1,0 +1,11 @@
+**
+!backend/
+!backend/pyproject.toml
+!backend/app/
+!backend/app/**
+!ml/
+!ml/pyproject.toml
+!ml/cinematch_ml/
+!ml/cinematch_ml/**
+!ml/artifacts/
+!ml/artifacts/movielens_similarity.npz

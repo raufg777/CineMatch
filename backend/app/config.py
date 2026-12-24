@@ -17,6 +17,12 @@ def public_origin() -> str:
 
 def database_conninfo() -> str:
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    database_url = environ.get("DATABASE_URL")
+    if database_url:
+        if urlsplit(database_url).scheme not in {"postgres", "postgresql"}:
+            raise RuntimeError("DATABASE_URL must be a PostgreSQL URL")
+        return make_conninfo(database_url, sslmode="require", connect_timeout=3)
+
     required = ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")
     missing = [name for name in required if not environ.get(name)]
     if missing:
