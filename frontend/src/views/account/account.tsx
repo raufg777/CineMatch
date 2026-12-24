@@ -1,7 +1,7 @@
 "use client"
 
 import { Alert, Box, Button, Card, Skeleton, Snackbar, Stack, Tab, Tabs, Typography } from "@mui/material"
-import NextLink from "next/link"
+import { RouterLink as NextLink } from "@/shared/ui/router-link"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { SignInLink } from "@/features/demo-session/auth"

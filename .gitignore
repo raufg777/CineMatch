@@ -2,3 +2,8 @@
 /.venv/
 /backend/**/__pycache__/
 /backend/*.egg-info/
+/db/local-backups/
+/db/*.dump
+/ml/data/datasets/
+/ml/**/__pycache__/
+/ml/*.egg-info/

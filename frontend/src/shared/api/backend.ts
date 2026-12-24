@@ -7,6 +7,12 @@ export type MoviePage = {
   countries: { code: string; name: string }[]
 }
 
+export type RecommendationPage = {
+  items: { id: number; slug: string; movie: Movie }[]
+  total: number
+  strategy: "content" | "hybrid" | "genres" | "popularity"
+}
+
 export type AccountData = {
   name: string
   email: string

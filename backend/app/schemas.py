@@ -37,8 +37,8 @@ class Movie(BaseModel):
     externalRating: float | None = None
     averageRating: float | None = None
     popularity: float | None = None
-    description: str
-    poster: str
+    description: str | None = None
+    poster: str | None = None
     services: list[WatchService]
 
 
@@ -52,6 +52,25 @@ class MovieList(BaseModel):
     total: int
     featured: Movie | None
     countries: list[Country]
+
+
+class RecommendedMovie(BaseModel):
+    id: int
+    slug: str
+    movie: Movie
+
+
+class RecommendationFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(default=50, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=2**63 - 1)
+
+
+class RecommendationPage(BaseModel):
+    items: list[RecommendedMovie]
+    total: int
+    strategy: Literal["content", "hybrid", "genres", "popularity"]
 
 
 class Login(BaseModel):

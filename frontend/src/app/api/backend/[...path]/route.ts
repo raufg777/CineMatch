@@ -1,7 +1,7 @@
 import { backendBase } from "@/shared/api/backend-server"
 
 const routes: Record<string, RegExp> = {
-  GET: /^(?:movies(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?|genres|me)$/,
+  GET: /^(?:movies(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?|genres|me(?:\/recommendations)?)$/,
   POST: /^auth\/(?:register|login|logout)$/,
   PUT: /^me\/(?:genres|(?:ratings|favorites|watch-later)\/[a-z0-9]+(?:-[a-z0-9]+)*)$/,
   DELETE: /^me\/(?:favorites|watch-later)\/[a-z0-9]+(?:-[a-z0-9]+)*$/,

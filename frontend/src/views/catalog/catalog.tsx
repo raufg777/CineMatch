@@ -5,7 +5,9 @@ import {
   useMediaQuery, useTheme,
 } from "@mui/material"
 import { useEffect, useState } from "react"
-import { FeaturedFilm, MovieGrid, SearchPanel } from "@/widgets/movie-list/movie-components"
+import { FeaturedFilm, SearchPanel } from "@/widgets/movie-list/movie-components"
+import { MoviePageLoader, useMoviePages } from "@/widgets/movie-list/movie-pagination"
+import { VirtualMovieGrid } from "@/widgets/movie-list/virtual-movie-grid"
 import { backendRequest, type MoviePage } from "@/shared/api/backend"
 import { PageError, PageLoading } from "@/shared/ui/page-status"
 
@@ -89,13 +91,11 @@ export function Catalog({ query, showFilters, initial, genres }: {
   const [filters, setFilters] = useState(emptyFilters)
   const [draft, setDraft] = useState(emptyFilters)
   const [sort, setSort] = useState<Sort>("rating")
-  const [showAll, setShowAll] = useState(false)
   const [mobileRangeError, setMobileRangeError] = useState(false)
   const [retry, setRetry] = useState(0)
   const key = searchParams(search, sort, filters)
   const initialKey = searchParams(query, "rating", emptyFilters)
   const [result, setResult] = useState({ key: initialKey, retry: 0, data: initial as MoviePage | null })
-  const [more, setMore] = useState<{ key: string; retry: number; data?: MoviePage; pending: boolean; error?: boolean }>()
   useEffect(() => {
     if (key === initialKey && retry === 0) return
     const controller = new AbortController()
@@ -108,28 +108,14 @@ export function Catalog({ query, showFilters, initial, genres }: {
   }, [key, initialKey, retry])
 
   const settled = key === result.key && retry === result.retry
-  const currentMore = more?.key === key && more.retry === retry ? more : undefined
-  const data = currentMore?.data ?? (key === initialKey && retry === 0 && !settled ? initial : settled ? result.data : undefined)
+  const initialPage = key === initialKey && retry === 0 ? initial : settled ? result.data : undefined
+  const { page: data, hasMore, pending, error, loadMore } = useMoviePages(`/movies?${key}`, initialPage)
   const countries = initial.countries
   const featured = data?.featured
   const matches = data?.items ?? []
   const normalizedSearch = search.trim()
   const filtered = Object.values(filters).some(Boolean)
   const invalidRange = badRange(filters)
-  const previewOnly = !desktop && !normalizedSearch && !filtered && sort === "rating" && !showAll
-  const visible = previewOnly ? matches.slice(0, 7) : matches
-
-  async function loadMore() {
-    const active = { key, retry, data: currentMore?.data, pending: true }
-    setMore(active)
-    try {
-      const page = await backendRequest<MoviePage>(`/movies?${key}&offset=${matches.length}`)
-      const items = [...new Map([...matches, ...page.items].map(movie => [movie.id, movie])).values()]
-      setMore(previous => previous === active ? { ...active, pending: false, data: { ...page, items } } : previous)
-    } catch {
-      setMore(previous => previous === active ? { ...active, pending: false, error: true } : previous)
-    }
-  }
 
   const sortControl = (
     <TextField select label="Сортировка" size="small" value={sort} sx={{ width: { xs: 220, md: 220 } }}
@@ -187,20 +173,15 @@ export function Catalog({ query, showFilters, initial, genres }: {
       <Stack spacing={{ xs: 1.5, md: 3 }}>
         <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1} sx={{ minHeight: { xs: 20, md: 40 } }}>
           <Typography role="status" variant="body2" color="text.secondary" sx={{ flex: 1, fontSize: { md: 16 } }}>
-            {data && countLabel(previewOnly ? visible.length : data.total)}
+            {data && countLabel(data.total)}
           </Typography>
           {filters.country && <Chip label={"Страна: " + countries.find(country => country.code === filters.country)?.name}
             onDelete={() => setFilters({ ...filters, country: "" })} />}
           <Box sx={{ display: { xs: "none", md: "block" } }}>{desktop && sortControl}</Box>
         </Stack>
         {data === undefined ? <PageLoading /> : data === null ? <PageError onRetry={() => setRetry(value => value + 1)} />
-          : visible.length ? <MovieGrid movies={visible} showFeatured /> : <Typography>Фильмы не найдены.</Typography>}
-        {previewOnly && visible.length < matches.length &&
-          <Button onClick={() => setShowAll(true)} color="secondary" sx={{ alignSelf: "start" }}>Показать ещё</Button>}
-        {!previewOnly && data && matches.length < data.total && (
-          currentMore?.error ? <PageError onRetry={loadMore} /> :
-            <Button loading={currentMore?.pending} onClick={loadMore} color="secondary" sx={{ alignSelf: "start" }}>Показать ещё</Button>
-        )}
+          : matches.length ? <VirtualMovieGrid key={key} movies={matches} showFeatured /> : <Typography>Фильмы не найдены.</Typography>}
+        {hasMore && <MoviePageLoader pending={pending} error={error} loadMore={loadMore} />}
       </Stack>
     </Stack>
   )

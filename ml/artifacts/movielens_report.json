@@ -1,0 +1,32 @@
+{
+  "k": 10,
+  "evaluated_users": 113,
+  "held_out_relevant_pairs": 1875,
+  "users_with_hybrid_signal": 25,
+  "metrics": {
+    "popular": {
+      "precision": 0.25663716814159293,
+      "recall": 0.18969354172704858
+    },
+    "content": {
+      "precision": 0.25398230088495566,
+      "recall": 0.18538733003262076
+    },
+    "hybrid": {
+      "precision": 0.25398230088495566,
+      "recall": 0.18130540693579317
+    }
+  },
+  "catalogue_movies": 1726,
+  "movielens_movies": 9742,
+  "confirmed_movies": 353,
+  "confirmed_movies_with_ratings": 353,
+  "ratings": 100836,
+  "mapped_ratings": 12695,
+  "train_events": 80668,
+  "test_events": 20168,
+  "mapped_train_events": 9180,
+  "mapped_test_events": 3515,
+  "cutoff_utc": "2016-03-22T08:26:11+00:00",
+  "model_item_pairs": 28069
+}

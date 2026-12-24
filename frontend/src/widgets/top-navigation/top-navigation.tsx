@@ -2,7 +2,7 @@
 
 import { Box, Button, Paper, Stack } from "@mui/material"
 import { usePathname } from "next/navigation"
-import NextLink from "next/link"
+import { RouterLink as NextLink } from "@/shared/ui/router-link"
 import { useSession } from "@/features/demo-session/session"
 
 const links = [

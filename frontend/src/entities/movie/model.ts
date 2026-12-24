@@ -10,8 +10,8 @@ export type Movie = {
   externalRating?: number
   averageRating?: number
   popularity?: number
-  description: string
-  poster: string
+  description?: string
+  poster?: string
   services?: readonly WatchService[]
 }
 

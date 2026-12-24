@@ -1,7 +1,7 @@
 "use client"
 
 import { Alert, Box, Button, Card, Stack, TextField, Typography } from "@mui/material"
-import NextLink from "next/link"
+import { RouterLink as NextLink } from "@/shared/ui/router-link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { apiStatus } from "@/shared/api/backend"

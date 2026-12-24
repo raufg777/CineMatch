@@ -73,7 +73,7 @@ Compose ждёт готовности PostgreSQL, применяет мигра�
 
 Изменения в `frontend/src`, `frontend/public` и `backend/app` подхватываются автоматически. После изменения зависимостей повторите `docker compose up -d --build`. Для просмотра логов используйте `docker compose logs -f frontend backend`. Команда `docker compose stop` останавливает окружение и сохраняет данные в томе `postgres_data`.
 
-Чтобы наполнить чистую БД тестовым каталогом, выполните `docker compose run --rm seed`.
+Команда `docker compose run --rm seed` добавляет начальные жанры и тестовые аккаунты. Фильмы загружаются отдельным импортом. [Импорт каталога](ml/README.md)
 
 ### Next.js вне Docker
 
@@ -128,7 +128,7 @@ docker compose exec db psql -h 127.0.0.1 -U cinematch -d cinematch -W -c 'SELECT
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .\backend
+.\.venv\Scripts\python.exe -m pip install -e .\ml -e .\backend
 $env:CINEMATCH_ORIGIN = 'http://localhost:3000'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```

@@ -1,0 +1,20 @@
+[
+  {
+    "movielens_movie_id": 260,
+    "imdb_id": "tt0076759",
+    "year": 1977,
+    "source_url": "https://kinocheck.ru/title/zvezdnye-voyny-epizod-4-novaya-nadezhda-1977-movie-1x3t9k7"
+  },
+  {
+    "movielens_movie_id": 122912,
+    "imdb_id": "tt4154756",
+    "year": 2018,
+    "source_url": "https://kinocheck.ru/title/mstiteli-voyna-beskonechnosti-2018-movie-qw94w8"
+  },
+  {
+    "movielens_movie_id": 179819,
+    "imdb_id": "tt2527336",
+    "year": 2017,
+    "source_url": "https://kinocheck.ru/title/zvezdnye-voyny-poslednie-dzhedai-2017-movie-iplxxc"
+  }
+]

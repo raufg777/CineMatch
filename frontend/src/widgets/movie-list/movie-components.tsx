@@ -4,12 +4,16 @@ import ChevronLeft from "@mui/icons-material/ChevronLeft"
 import ChevronRight from "@mui/icons-material/ChevronRight"
 import FilterList from "@mui/icons-material/FilterList"
 import { Box, Button, Card, Chip, Dialog, DialogContent, DialogTitle, IconButton, InputBase, Stack, Typography } from "@mui/material"
-import NextLink from "next/link"
+import { RouterLink as NextLink } from "@/shared/ui/router-link"
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { moviePath, type Movie } from "@/entities/movie/model"
 import { FavoriteButton } from "@/features/favorite-movie/favorite-button"
 
 export function Poster({ movie }: { movie: Movie }) {
+  if (!movie.poster) {
+    return <Box aria-hidden="true" sx={{ width: "100%", aspectRatio: "2 / 3",
+      borderRadius: 1, bgcolor: "background.default" }} />
+  }
   return (
     <Box component="img" src={movie.poster} alt="" width={240} height={360} sx={{
       width: "100%", height: "auto", aspectRatio: "2 / 3", objectFit: "cover", display: "block",
@@ -38,7 +42,7 @@ export function FeaturedFilm({ movie }: { movie: Movie }) {
         transformOrigin: "right center",
         transition: "transform 400ms, opacity 400ms", "@media (prefers-reduced-motion: reduce)": { transition: "none" },
       }}>
-        {movie.id !== "dune-part-two" && <Box component="img" src={movie.poster} alt="" sx={{
+        {movie.id !== "dune-part-two" && movie.poster && <Box component="img" src={movie.poster} alt="" sx={{
           display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center",
         }} />}
       </Box>
@@ -52,10 +56,10 @@ export function FeaturedFilm({ movie }: { movie: Movie }) {
           <Typography variant="body2" color="text.secondary">{movie.year}</Typography>
           <Chip size="small" color="secondary" label={movie.genres[0]} />
         </Stack>
-        <Typography className="featured-synopsis" color="text.secondary" sx={{
+        {movie.description && <Typography className="featured-synopsis" color="text.secondary" sx={{
           display: { xs: "none", md: "block" }, opacity: 0, maxHeight: 0, overflow: "hidden",
           transition: "opacity 400ms, max-height 400ms", "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-        }}>{movie.description}</Typography>
+        }}>{movie.description}</Typography>}
         <Box sx={{ display: { xs: "none", md: "block" }, pt: 1 }}>{link}</Box>
         <Button variant="contained" onClick={() => setOpen(true)} sx={{ display: { md: "none" }, minHeight: 36 }}>Предпросмотр</Button>
       </Stack>
@@ -64,7 +68,7 @@ export function FeaturedFilm({ movie }: { movie: Movie }) {
         <DialogContent>
           <Stack spacing={2} alignItems="start">
             <Box sx={{ width: 120 }}><Poster movie={movie} /></Box>
-            <Typography>{movie.description}</Typography>
+            {movie.description && <Typography>{movie.description}</Typography>}
             <Stack direction="row" flexWrap="wrap" gap={1}>
               {link}<Button color="secondary" onClick={() => setOpen(false)}>Закрыть</Button>
             </Stack>
@@ -75,12 +79,14 @@ export function FeaturedFilm({ movie }: { movie: Movie }) {
   )
 }
 
-export function MovieCard({ movie, compact = false, horizontal = false, showFeatured = false, allowFavorite = true }: {
+export function MovieCard({ movie, compact = false, horizontal = false, showFeatured = false, allowFavorite = true,
+  virtualized = false }: {
   movie: Movie
   compact?: boolean
   horizontal?: boolean
   showFeatured?: boolean
   allowFavorite?: boolean
+  virtualized?: boolean
 }) {
   const filmOfYear = showFeatured && movie.featuredYear !== undefined
   const sidePoster = { xs: compact || horizontal, md: horizontal }
@@ -95,7 +101,8 @@ export function MovieCard({ movie, compact = false, horizontal = false, showFeat
         minHeight: { xs: sidePoster.xs ? (horizontal ? 140 : 152) : 502, md: horizontal ? 140 : 502 },
         flex: 1,
       }}>
-        <Box component={NextLink} href={moviePath(movie.id)} aria-label={movie.title} tabIndex={-1}
+        <Box component={NextLink} href={moviePath(movie.id)} prefetch={virtualized ? false : undefined}
+          aria-label={movie.title} tabIndex={-1}
           sx={{ display: "block", borderRadius: 1 }}>
           <Poster movie={movie} />
         </Box>
@@ -116,12 +123,15 @@ export function MovieCard({ movie, compact = false, horizontal = false, showFeat
         )}
         <Stack spacing={0.5} sx={{ minWidth: 0, pt: { xs: sidePoster.xs ? 0.75 : 0, md: sidePoster.md ? 1 : 0 },
           pr: { xs: sidePoster.xs && allowFavorite ? 4.5 : 0, md: sidePoster.md && allowFavorite ? 4.5 : 0 } }}>
-          <Typography component={NextLink} href={moviePath(movie.id)} color="text.primary" noWrap={!compact && !horizontal}
+          <Typography component={NextLink} href={moviePath(movie.id)} prefetch={virtualized ? false : undefined}
+            color="text.primary" noWrap={!compact && !horizontal}
             title={movie.title}
             sx={{ fontWeight: 700, textDecoration: "none", fontSize: { xs: sidePoster.xs ? 16 : 26, md: sidePoster.md ? 16 : 26 },
               lineHeight: { xs: sidePoster.xs ? "24px" : "34px", md: sidePoster.md ? "24px" : "34px" },
               "&:hover": { textDecoration: "underline" }, ...(compact && { overflow: "hidden", textOverflow: "ellipsis",
-                whiteSpace: { xs: "normal", md: "nowrap" } }) }}>
+                whiteSpace: { xs: "normal", md: "nowrap" } }),
+              ...(virtualized && { display: { xs: "-webkit-box", md: "block" },
+                WebkitBoxOrient: "vertical", WebkitLineClamp: 2 }) }}>
             {movie.title}
           </Typography>
           <Stack direction={{ xs: sidePoster.xs ? "column" : "row", md: sidePoster.md ? "column" : "row" }}

@@ -2,7 +2,7 @@
 
 import ChevronLeft from "@mui/icons-material/ChevronLeft"
 import { Alert, Box, Button, Card, Chip, Stack, Typography } from "@mui/material"
-import NextLink from "next/link"
+import { RouterLink as NextLink } from "@/shared/ui/router-link"
 import { useState } from "react"
 import { MovieCard, Poster, formatRating } from "@/widgets/movie-list/movie-components"
 import { GuestAccessPrompt } from "@/features/demo-session/guest-access-prompt"
@@ -16,7 +16,9 @@ function MovieRatings({ movie }: { movie: Movie }) {
   return (
     <Stack spacing={{ xs: 1, md: 3 }}>
       <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ xs: "start", md: "center" }}>
-        <Typography color="text.secondary" variant="body2">{movie.year}</Typography>
+        <Typography color="text.secondary" variant="body2">
+          {movie.year}{movie.country && ` · ${movie.country}`}
+        </Typography>
         <Stack direction="row" flexWrap="wrap" gap={0.5}>
           {movie.genres.map(genre => <Chip key={genre} label={genre} size="small" color="secondary" />)}
         </Stack>
@@ -47,7 +49,8 @@ function MovieRatings({ movie }: { movie: Movie }) {
 }
 
 function WatchServices({ movie }: { movie: Movie }) {
-  const google = "https://www.google.com/search?q=" + encodeURIComponent(movie.title + " " + movie.year + " где смотреть")
+  const google = "https://www.google.com/search?q=" +
+    encodeURIComponent(`"${movie.title}" ${movie.year} смотреть онлайн бесплатно легально`)
   return (
     <Stack spacing={1.5} component="section">
       <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 20 }, lineHeight: { xs: "34px", md: "24px" } }}>
@@ -109,9 +112,12 @@ export function MovieDetail({ movie, related }: { movie: Movie; related: Movie[]
           <Box sx={{ gridArea: { xs: "metadata", md: "auto" }, minHeight: { xs: 170, md: 0 } }}>
             <MovieRatings movie={{ ...movie, averageRating: average ?? movie.averageRating }} />
           </Box>
-          <Stack spacing={1} sx={{ gridArea: { xs: "description", md: "auto" }, minHeight: { xs: 138, md: 0 } }}>
+          <Stack spacing={1} sx={{ gridArea: { xs: "description", md: "auto" }, minHeight: { xs: movie.description ? 138 : 0, md: 0 } }}>
             <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 20 }, lineHeight: { xs: "34px", md: "24px" } }}>Описание</Typography>
-            <Typography sx={{ fontSize: { xs: 16, md: 14 }, lineHeight: { xs: "24px", md: "20px" } }}>{movie.description}</Typography>
+            <Typography color={movie.description ? "text.primary" : "text.secondary"}
+              sx={{ fontSize: { xs: 16, md: 14 }, lineHeight: { xs: "24px", md: "20px" } }}>
+              {movie.description ?? "Описание пока недоступно."}
+            </Typography>
           </Stack>
           <Box sx={{ gridArea: { xs: "watch", md: "auto" }, mt: { xs: 1, md: 0 } }}>
             <Button variant="outlined" color="secondary" aria-pressed={inWatchLater}

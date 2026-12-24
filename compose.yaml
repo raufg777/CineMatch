@@ -47,17 +47,21 @@ services:
       - ./db:/cinematch/db:ro
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       <<: *postgres_environment
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       CINEMATCH_ORIGIN: ${CINEMATCH_ORIGIN:-http://localhost:3000}
+      CINEMATCH_COLLABORATIVE_PATH: /app/ml-artifacts/movielens_similarity.npz
     depends_on:
       migrate:
         condition: service_completed_successfully
     volumes:
       - ./backend/app:/app/app:ro
+      - ./ml/artifacts:/app/ml-artifacts:ro
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
